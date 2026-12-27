@@ -1,6 +1,6 @@
 import '../join/joinGame.css';
 import {useNavigate} from "react-router-dom";
-import background from "../../assets/images/home_background.png";
+import background from "../../assets/images/home_background.jpg";
 
 const Notice = ({message}) => {
     const navigate = useNavigate();

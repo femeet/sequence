@@ -12,6 +12,7 @@ import Modal from "./modal/modal";
 import resetGame from "../../utils/resetGame";
 import {replaceCard} from "../../utils/deck";
 import updateGame from "../../utils/updateGame";
+import {sequencesToWin} from "../../utils/constants";
 import Notice from "../notice/notice";
 import {getAnalytics, logEvent} from "firebase/analytics";
 
@@ -152,11 +153,8 @@ const Game = () => {
     }
 
     const endOfGame = (data) => {
-        const winnerTeam = Object.keys(data.score).find(key => data.score[key] >= 2);
-        if(winnerTeam !== undefined) {
-            setGameEnd(parseInt(winnerTeam));
-        }
-
+        const [winnerTeam] = Object.entries(data.score).sort((a, b) => b[1] - a[1])[0];
+        setGameEnd(parseInt(winnerTeam));
     }
     
     const reStartGame = async () => {
@@ -216,8 +214,7 @@ const Game = () => {
                 newData.score[currentTeam] = newData.score[currentTeam] + 1;
             });
 
-            // player reached score 2 - end of game!!
-            if (newData.score[currentTeam] >= 2) newData.status = 2;
+            if (newData.score[currentTeam] >= sequencesToWin(newData.numberOfTeams)) newData.status = 2;
         }
     
         await setDoc(doc(db, "games", id), newData);
