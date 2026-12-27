@@ -115,7 +115,6 @@ const Home = () => {
                     </button>
                 </div>
                 <p className="home-note">Free to play with friends, no sign-up. <Link to={appRoutes.rules}>How to play</Link></p>
-                <p className="home-note quiet">We're always improving the game. Something not working? <a href="https://github.com/femeet/sequence/issues">Let us know</a></p>
             </div>
             <div className="developed-at" >
                 <p>Developed at <span className={`bold`}>Carnegie Mellon University</span></p>
