@@ -1,6 +1,6 @@
 import './App.css';
 import React, {Component, useEffect} from "react";
-import {Routes, Route, HashRouter} from 'react-router-dom';
+import {Routes, Route, HashRouter, Navigate, useParams} from 'react-router-dom';
 
 import ControlContext from "./contexts/control-context";
 import Game from "./components/game/game";
@@ -10,6 +10,9 @@ import db from "./index";
 import JoinGame from "./components/join/joinGame";
 import Rules from "./components/rules/rules";
 import {Toaster} from "react-hot-toast";
+
+// Start fresh when the link changes to another game
+const PerGame = ({page: Page}) => <Page key={useParams().id} />;
 
 class App extends Component {
 
@@ -49,10 +52,10 @@ class App extends Component {
                     <HashRouter>
                         <Routes>
                             <Route path={appRoutes.home} element={<Home />}></Route>
-                            <Route path={appRoutes.game} element={<Game />}></Route>
-                            <Route path={appRoutes.gameWithID} element={<Game />}></Route>
-                            <Route path={appRoutes.joinGame} element={<JoinGame />}></Route>
+                            <Route path={appRoutes.gameWithID} element={<PerGame page={Game} />}></Route>
+                            <Route path={appRoutes.joinGame} element={<PerGame page={JoinGame} />}></Route>
                             <Route path={appRoutes.rules} element={<Rules />}></Route>
+                            <Route path="*" element={<Navigate to={appRoutes.home} replace />}></Route>
                         </Routes>
                     </HashRouter>
                 </ControlContext.Provider>
