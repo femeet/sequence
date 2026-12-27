@@ -7,12 +7,12 @@ import toast from "react-hot-toast";
 import db from "../../index";
 import {useNavigate, useParams} from "react-router-dom";
 import {Board} from "../../shared/board";
-import checkForScore from '../../gameLogic';
 import Modal from "./modal/modal";
 import resetGame from "../../utils/resetGame";
 import {replaceCard} from "../../utils/deck";
 import updateGame from "../../utils/updateGame";
-import {sequencesToWin} from "../../utils/constants";
+import playCard, {getCardIndex, getCurrentPlayer, isOneEyedJack} from "../../utils/playCard";
+import useBot from "../../utils/useBot";
 import Notice from "../notice/notice";
 import {getAnalytics, logEvent} from "firebase/analytics";
 
@@ -27,10 +27,13 @@ const Game = () => {
     const [modal, setModal] = useState(null);
     const [gameEnd, setGameEnd] = useState(-1);
     const [notice, setNotice] = useState("");
+    const [hint, setHint] = useState([]);
     const analytics = getAnalytics();
     const navigate = useNavigate();
     
-    const isMyTurn = (game) => myPlayerID === game.teams[game.currentTeam][game.currentPlayer[game.currentTeam]];
+    useBot(id, data, myPlayerID);
+
+    const isMyTurn = (game) => myPlayerID === getCurrentPlayer(game);
 
     const canPlay = (row, col) => {
 
@@ -49,7 +52,7 @@ const Game = () => {
         // check if jack exists
         for (const card of data.currentCards[myPlayerID]) {
             if (card.number === "J") {
-                if ((card.suit === 'diamond' || card.suit === 'club') && board[row][col].team === -1) {
+                if (!isOneEyedJack(card) && board[row][col].team === -1) {
                     // valid two-eyed jack attempt
                     setModal({
                         row: row,
@@ -59,7 +62,7 @@ const Game = () => {
                         message: 'Are you sure you want to use Two-Eyed Jack?'
                     })
                     setShowModal(true);
-                } else if ((card.suit === 'spade' || card.suit === 'heart') && board[row][col].team !== -1 && board[row][col].team !== data['currentTeam']) {
+                } else if (isOneEyedJack(card) && board[row][col].team !== -1 && board[row][col].team !== data['currentTeam']) {
                     // one-eyed jack
                     if (data.scoreMatrix[row][col].scoreOfTeam !== -1) {
                         // counted in score. cannot remove this card
@@ -67,7 +70,6 @@ const Game = () => {
                         return;
                     }
                     
-                    card.oneEyed = true;
                     setModal({
                         row: row,
                         col: col,
@@ -82,12 +84,12 @@ const Game = () => {
         return false;
     }
     
-    const updateCurrentBoard = (row, col, id) => {
-        let newBoard = data.currentBoard;
-        newBoard[row][col] = id;
-        return newBoard;
+    // Outline the open squares for a card in the player's hand
+    const showHint = (card) => {
+        const squares = card && card.position ? Object.values(card.position) : [];
+        setHint(squares.filter(([row, col]) => data.currentBoard[row][col] === -1));
     }
-    
+
     const updateLocalBoard = (row, col, id) => {
         let localBoard = board;
         localBoard[row][col].team = id;
@@ -148,10 +150,6 @@ const Game = () => {
         }
     }
     
-    const getCardIndex = (card, cards) => {
-        return cards.findIndex(({suit, number}) => suit === card.suit && number === card.number);
-    }
-
     const endOfGame = (data) => {
         const [winnerTeam] = Object.entries(data.score).sort((a, b) => b[1] - a[1])[0];
         setGameEnd(parseInt(winnerTeam));
@@ -170,53 +168,9 @@ const Game = () => {
      * */
     const executePlay = async (row, col, card) => {
         let newData = {...data};
-        let currentTeam = newData.currentTeam;
-    
-        if (card.oneEyed) {
-            // remove opponent's card from board
-            newData.currentBoard = updateCurrentBoard(row, col, -1);
-            updateLocalBoard(row, col, -1); // is this required?
-        } else {
-            newData.currentBoard = updateCurrentBoard(row, col, currentTeam);
-            updateLocalBoard(row, col, currentTeam); // is this required?
-        }
-    
-        let cardIndex = getCardIndex(card, data.currentCards[myPlayerID]);
-        replaceCard(newData, myPlayerID, cardIndex);
-    
-        newData.lastCardPlayed = card;
-        newData.lastCardPlayed.row = row;
-        newData.lastCardPlayed.col = col
+        playCard(newData, myPlayerID, {row, col, card});
+        updateLocalBoard(row, col, newData.currentBoard[row][col]);
 
-        // Update Current Player
-        newData.currentPlayer[currentTeam] = (newData.currentPlayer[currentTeam] + 1) % newData.teams[currentTeam].length;
-        newData.currentTeam = (currentTeam + 1) % 3;
-        if(newData.numberOfTeams === 2 && newData.currentTeam === newData.skipTeam) {
-            newData.currentTeam = (newData.currentTeam + 1) % 3;
-        }
-        
-        if (!card.oneEyed) {
-            checkForScore(data, row, col, currentTeam).forEach(result => {
-                result.indexes.forEach(index => {
-            
-                    // TODO: Do not change for corners!!!
-                    newData.scoreMatrix[index.x][index.y] = {
-                        "scoreOfTeam": currentTeam,
-                        "direction": result.direction
-                    }
-                })
-        
-                newData.scoreMatrix[row][col] = {
-                    "scoreOfTeam": currentTeam,
-                    "direction": result.direction
-                }
-        
-                newData.score[currentTeam] = newData.score[currentTeam] + 1;
-            });
-
-            if (newData.score[currentTeam] >= sequencesToWin(newData.numberOfTeams)) newData.status = 2;
-        }
-    
         await setDoc(doc(db, "games", id), newData);
     }
     
@@ -250,6 +204,7 @@ const Game = () => {
         }
 
         setNotice("");
+        setHint([]);
         await setData(newData);
         parseCurrentBoard(newData.currentBoard, newData.lastCardPlayed);
         setLastCard(newData.lastCardPlayed);
@@ -280,6 +235,8 @@ const Game = () => {
                         <GameBoard
                             board={board}
                             play={play}
+                            hint={hint}
+                            scoreMatrix={data.scoreMatrix}
                             canplay={isMyTurn(data)}
                             gameEnd={gameEnd}
                         />
@@ -295,6 +252,7 @@ const Game = () => {
                             lastCard={lastCard}
                             canplay={isMyTurn(data)}
                             discardCard={discardCard}
+                            showHint={showHint}
                             gameEnd={gameEnd}
                             skipTeam={data.skipTeam}
                             reset={reStartGame}

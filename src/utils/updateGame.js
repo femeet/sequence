@@ -17,7 +17,7 @@ const updateGame = async (gameID, change) => {
         });
     } catch (error) {
         console.error(error);
-        toast.error("Something went wrong. Please try again.");
+        toast.error("Something went wrong. Please try again.", {id: "update-failed"});
         return null;
     }
 }

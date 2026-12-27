@@ -9,7 +9,7 @@ import {TeamMappings} from "../../../utils/constants";
 
 const Card = (c) => {
     return (
-        <div className={`player-card`}>
+        <div className={`player-card`} onMouseEnter={c.onPoint} onMouseLeave={c.onLeave}>
             {
                 c.card.image ?
                     <img src={face_cards_image[c.card.number][c.card.suit]} className={`card-image`}
@@ -42,16 +42,18 @@ const BoardControl = (props) => {
         <div className={`control-wrapper`}>
 
             <div className={`turn-span`}>
+                {props.gameEnd !== -1 ? <p className={`turn over`}>Game Over</p> :
                 <p className={`turn ${props.canplay ? 'can-play' : ''} ${props.currentTeam === 0 ? 'red' : (props.currentTeam === 1 ? 'blue' : 'green')}`}>{
-                    `${props.players[props.teams[props.currentTeam][props.currentPlayer[props.currentTeam]]]}'s Turn`
-                }</p>
+                    props.canplay ? `Your Turn` : `${props.players[props.teams[props.currentTeam][props.currentPlayer[props.currentTeam]]]}'s Turn`
+                }</p>}
             </div>
 
             <div className={`current-cards`}>
                 {
                     props.cards[props.player].map((card, id) => {
                         return (
-                            <Card discard={props.discardCard} card={card} key={id}/>
+                            <Card discard={props.discardCard} card={card} key={id}
+                                  onPoint={() => props.showHint(card)} onLeave={() => props.showHint(null)}/>
                         )
                     })
                 }
@@ -137,9 +139,9 @@ const BoardControl = (props) => {
                         </div>
                         :
                         <div className={`end-wrapper`}>
-                            <h3>Game Over!!!</h3>
+                            <h3>{props.teams[props.gameEnd].includes(props.player) ? `You won!` : `Good game!`}</h3>
                             <p className={`message`}>
-                                <span style={{color: TeamMappings[props.gameEnd]}}>Team {TeamMappings[props.gameEnd]}</span> won the game!<br/> Would you like a re-match?
+                                <span className={TeamMappings[props.gameEnd].toLowerCase()}>Team {TeamMappings[props.gameEnd]}</span> won the game.<br/> Would you like a rematch?
                             </p>
                             <button onClick={() => props.reset()} className={`restart`}>Restart</button>
                         </div>

@@ -94,6 +94,7 @@ const Rules = () => (
                 <li><h3>Pick teams</h3><p>Everyone joins Red, Blue or Green. Each team needs the same number of players.</p></li>
                 <li><h3>Start</h3><p>The person who created the game starts it, and the cards are dealt for you.</p></li>
             </ol>
+            <p className="guide-solo">On your own? Play a bot from the home page instead. Normal is relaxed and sometimes misses things. Sharp plans ahead and blocks well.</p>
             <table className="guide-table">
                 <caption>Cards each player gets</caption>
                 <thead><tr><th scope="col">Players</th><th scope="col">Cards each</th></tr></thead>
