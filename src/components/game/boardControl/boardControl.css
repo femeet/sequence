@@ -234,54 +234,62 @@
     background: #27ae60;
 }
 
+.control-wrapper .turn-span .turn.over {
+    background: #2c3e50;
+    opacity: 1;
+}
+
 .end-wrapper {
-    background: #000;
+    background: #fff;
     border-radius: 10px;
     margin-top: 30px;
-    padding: 15px;
+    padding: 24px 20px;
     text-align: center;
-    color: #fff;
     width: 100%;
+    box-sizing: border-box;
 }
 
 .end-wrapper h3 {
     font-size: 26px;
-    margin: 0 0 20px;
-}
-
-.end-wrapper span {
-    font-size: 22px;
-    font-weight: 600;
-}
-
-.end-wrapper span.red {
-    color: #dd1a1e;
-}
-
-.end-wrapper span.blue {
-    color: #0000ff;
-}
-
-.end-wrapper span.score {
-    margin: 0 20px;
+    margin: 0 0 8px;
 }
 
 .end-wrapper .message {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 26px;
+    margin: 0 0 18px;
 }
 
 .end-wrapper .message span {
-    font-size: 18px;
-    line-height: 26px;
+    font-weight: 700;
+}
+
+.end-wrapper .message .red {
+    color: #c4161a;
+}
+
+.end-wrapper .message .blue {
+    color: #1f6391;
+}
+
+.end-wrapper .message .green {
+    color: #1c7a43;
 }
 
 .end-wrapper button {
-    background: #fff;
+    background: #1e8449;
+    color: #fff;
     border: none;
-    border-radius: 5px;
-    padding: 5px 10px;
+    border-radius: 8px;
+    padding: 11px 26px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
+}
+
+.end-wrapper button:hover {
+    background: #196f3d;
 }
 
 @media (max-width: 1350px) {

@@ -4,6 +4,10 @@ import { doc, setDoc } from "firebase/firestore";
 import toast from "react-hot-toast";
 import { remaining_cards } from "../../shared/remaining_cards";
 import appRoutes from "../../shared/appRoutes";
+import newRound from "../../utils/newRound";
+import updateGame from "../../utils/updateGame";
+import { botLevels } from "../../utils/bot";
+import { getAnalytics, logEvent } from "firebase/analytics";
 
 import './home.css';
 import { Link, useNavigate } from "react-router-dom";
@@ -21,7 +25,7 @@ const Home = () => {
     const creating = useRef(false);
     const navigator = useNavigate();
 
-    async function setupFirestore() {
+    async function setupFirestore(botLevel) {
         const userName = textRef.current.value.trim();
 
         if(userName.length === 0) {
@@ -73,6 +77,12 @@ const Home = () => {
             3: [playerID] // 3 means that player hasn't chosen a team yet
         }
 
+        if(botLevel) {
+            const botID = `bot-${botLevel}`;
+            newGameDoc['players'][botID] = botLevels[botLevel].name;
+            newGameDoc['teams'] = {0: [playerID], 1: [botID], 2: [], 3: []};
+        }
+
         newGameDoc['gameCreator'] = playerID;
 
 
@@ -100,6 +110,17 @@ const Home = () => {
         window.localStorage.setItem(gameID.toString(), playerID);
         // window.localStorage.setItem("playerID", 1);
 
+        if(botLevel) {
+            const game = await updateGame(gameID, (game) => {
+                Object.assign(game, newRound(game['teams']));
+            });
+            if(game) {
+                logEvent(getAnalytics(), `bot_game_start`, {level: botLevel});
+                navigator(`/game/${gameID}`);
+                return;
+            }
+        }
+
         navigator(`/joinGame/${gameID}`)
     }
 
@@ -113,6 +134,11 @@ const Home = () => {
                         setupFirestore();
                     }}>Create a Game
                     </button>
+                </div>
+                <div className="bot-choice">
+                    <span>Or play a bot</span>
+                    <button className="box-wrapper" onClick={() => setupFirestore("normal")}>Normal</button>
+                    <button className="box-wrapper" onClick={() => setupFirestore("sharp")}>Sharp</button>
                 </div>
                 <p className="home-note">Free to play with friends, no sign-up. <Link to={appRoutes.rules}>How to play</Link></p>
             </div>

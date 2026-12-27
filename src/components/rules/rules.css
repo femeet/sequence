@@ -193,6 +193,10 @@
     margin: 0;
 }
 
+.guide .guide-solo {
+    margin-top: 36px;
+}
+
 .guide-table {
     width: 100%;
     max-width: 380px;
