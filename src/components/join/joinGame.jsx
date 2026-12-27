@@ -11,7 +11,8 @@ import newRound from "../../utils/newRound";
 import updateGame from "../../utils/updateGame";
 import Notice from "../notice/notice";
 
-// TODO: Cap total Number of players to 12 -> Display a message "Lobby Full"
+const MAX_PLAYERS = 12;
+
 const JoinGame = () => {
 
     const {id} = useParams();
@@ -116,16 +117,23 @@ const JoinGame = () => {
             return;
         }
 
+        if(joining.current) return;
+        joining.current = true;
+
         // Randomly generate a 6 digit hex for player ID
         let playerID = Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0').toString();
 
         window.localStorage.setItem(id.toString(), playerID);
+        let isFull = false;
         const game = await updateGame(id, (game) => {
-            if(game['status'] !== 0) return false;
+            isFull = Object.keys(game['players']).length >= MAX_PLAYERS;
+            if(game['status'] !== 0 || isFull) return false;
             game['players'][playerID] = userName;
             game['teams'][3].push(playerID);
         });
         if(!game) window.localStorage.removeItem(id.toString());
+        if(isFull) toast.error(`This lobby is full (${MAX_PLAYERS} players)`);
+        joining.current = false;
     }
 
     useEffect(() => {
@@ -142,6 +150,7 @@ const JoinGame = () => {
     }, [])
     //
     const textRef = useRef();
+    const joining = useRef(false);
 
     const shareUI = () => {
         return (<>

@@ -17,6 +17,7 @@ import github from '../../assets/icons/github.png';
 const Home = () => {
 
     const textRef = useRef();
+    const creating = useRef(false);
     const navigator = useNavigate();
 
     async function setupFirestore() {
@@ -26,6 +27,9 @@ const Home = () => {
             toast.error("Please enter your name");
             return;
         }
+
+        if(creating.current) return;
+        creating.current = true;
 
         let newGameDoc = {};
         let currentBoard = {};
@@ -81,7 +85,14 @@ const Home = () => {
         newGameDoc['remainingCards'] = remainingCards;
 
         // Create a new game document in Firestore
-        await setDoc(doc(db, "games", gameID), newGameDoc);
+        try {
+            await setDoc(doc(db, "games", gameID), newGameDoc);
+        } catch (error) {
+            console.error(error);
+            toast.error("Something went wrong. Please try again.");
+            creating.current = false;
+            return;
+        }
 
         // Save game ID, and player number in the localstorage
         // Done: Change this structure and combine it. (Like a dictionary)

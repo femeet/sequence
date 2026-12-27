@@ -3,6 +3,7 @@ import GameBoard from "./board/board";
 import BoardControl from "./boardControl/boardControl";
 import {useEffect, useState} from "react";
 import {doc, onSnapshot, setDoc} from "firebase/firestore";
+import toast from "react-hot-toast";
 import db from "../../index";
 import {useNavigate, useParams} from "react-router-dom";
 import {Board} from "../../shared/board";
@@ -28,6 +29,8 @@ const Game = () => {
     const analytics = getAnalytics();
     const navigate = useNavigate();
     
+    const isMyTurn = (game) => myPlayerID === game.teams[game.currentTeam][game.currentPlayer[game.currentTeam]];
+
     const canPlay = (row, col) => {
 
         if (board[row][col].corner) return false;
@@ -59,8 +62,7 @@ const Game = () => {
                     // one-eyed jack
                     if (data.scoreMatrix[row][col].scoreOfTeam !== -1) {
                         // counted in score. cannot remove this card
-                        // show some log with timeout...
-                        console.log('cannot play this move..');
+                        toast.error("This chip is part of a sequence and can't be removed");
                         return;
                     }
                     
@@ -106,6 +108,10 @@ const Game = () => {
      * Remove card and get another card...
      * */
     const discardCard = (card) => {
+        if (!isMyTurn(data)) {
+            toast.error("You can trade in this card on your turn");
+            return;
+        }
         setModal({
             card: card,
             action: discardCardConfirm,
@@ -120,7 +126,7 @@ const Game = () => {
     const discardCardConfirm = async (x, y, card) => {
         await updateGame(id, (game) => {
             const cardIndex = getCardIndex(card, game.currentCards[myPlayerID]);
-            if (game.status !== 1 || cardIndex === -1) return false;
+            if (game.status !== 1 || !isMyTurn(game) || cardIndex === -1) return false;
             replaceCard(game, myPlayerID, cardIndex);
         });
     }
@@ -277,7 +283,7 @@ const Game = () => {
                         <GameBoard
                             board={board}
                             play={play}
-                            canplay={myPlayerID === data.teams[data.currentTeam][data.currentPlayer[data.currentTeam]]}
+                            canplay={isMyTurn(data)}
                             gameEnd={gameEnd}
                         />
                         <BoardControl
@@ -290,7 +296,7 @@ const Game = () => {
                             teams={data.teams}
                             currentPlayer={data.currentPlayer}
                             lastCard={lastCard}
-                            canplay={myPlayerID === data.teams[data.currentTeam][data.currentPlayer[data.currentTeam]]}
+                            canplay={isMyTurn(data)}
                             discardCard={discardCard}
                             gameEnd={gameEnd}
                             skipTeam={data.skipTeam}
