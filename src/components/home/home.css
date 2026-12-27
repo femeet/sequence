@@ -71,12 +71,6 @@
     text-shadow: 0 1px 4px black;
 }
 
-.home-note.quiet {
-    margin-top: 10px;
-    font-size: 14px;
-    opacity: 0.75;
-}
-
 .home-note a {
     color: inherit;
     white-space: nowrap;
