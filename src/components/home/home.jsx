@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import db from "../../index";
 import { doc, setDoc } from "firebase/firestore";
+import toast from "react-hot-toast";
 import { remaining_cards } from "../../shared/remaining_cards";
 
 import './home.css';
@@ -19,12 +20,12 @@ const Home = () => {
     const navigator = useNavigate();
 
     async function setupFirestore() {
-        const userName = textRef.current.value;
+        const userName = textRef.current.value.trim();
 
-        // if(userName.length() === 0) {
-        //     toast.error("Please enter your name");
-        //     return;
-        // }
+        if(userName.length === 0) {
+            toast.error("Please enter your name");
+            return;
+        }
 
         let newGameDoc = {};
         let currentBoard = {};

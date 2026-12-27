@@ -41,7 +41,7 @@ const GameBoard = (props) => {
                                                 }
                                                 {
                                                     card.overlay ?
-                                                        <div className={`overlay ${card.team === 0 ? `red` : (card.team === 1 ? 'blue' : 'green')}`}>
+                                                        <div className={`overlay ${card.team === 0 ? `red` : (card.team === 1 ? 'blue' : (card.team === 2 ? 'green' : 'removed'))}`}>
                                                     </div> : null
                                                 }
                                             </div>

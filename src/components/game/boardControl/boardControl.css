@@ -284,6 +284,18 @@
     cursor: pointer;
 }
 
+@media (max-width: 1350px) {
+    .control-wrapper {
+        margin-left: 20px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .control-wrapper {
+        margin: 20px 0 0;
+    }
+}
+
 @media (max-width: 440px) {
     .control-wrapper {
         margin: 0;
