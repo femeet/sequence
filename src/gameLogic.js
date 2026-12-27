@@ -1,6 +1,9 @@
 
 const checkForScore = (snapshot, x, y, teamNumber) => {
 
+    // One move can complete lines in several directions
+    const results = [];
+
     // Check horizontal
     let left = recursive(snapshot, x, y-1, "l", teamNumber);
     let right = recursive(snapshot, x, y+1, "r", teamNumber);
@@ -29,7 +32,7 @@ const checkForScore = (snapshot, x, y, teamNumber) => {
             right--;
         }
 
-        return result;
+        results.push(result);
     }
 
     // Check Vertical
@@ -59,7 +62,7 @@ const checkForScore = (snapshot, x, y, teamNumber) => {
             down--;
         }
 
-        return result;
+        results.push(result);
     }
 
     // Check Diagonal 1
@@ -89,7 +92,7 @@ const checkForScore = (snapshot, x, y, teamNumber) => {
             rightDown--;
         }
 
-        return result;
+        results.push(result);
     }
 
     // Check Diagonal 2
@@ -119,10 +122,10 @@ const checkForScore = (snapshot, x, y, teamNumber) => {
             leftDown--;
         }
 
-        return result;
+        results.push(result);
     }
 
-    return false;
+    return results;
 }
 
 // direction can be l, r, u, d, lu, ru, ld, rd

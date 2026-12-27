@@ -4,11 +4,14 @@ import BoardControl from "./boardControl/boardControl";
 import {useEffect, useState} from "react";
 import {doc, onSnapshot, setDoc} from "firebase/firestore";
 import db from "../../index";
-import {useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {Board} from "../../shared/board";
 import checkForScore from '../../gameLogic';
 import Modal from "./modal/modal";
 import resetGame from "../../utils/resetGame";
+import {replaceCard} from "../../utils/deck";
+import updateGame from "../../utils/updateGame";
+import Notice from "../notice/notice";
 import {getAnalytics, logEvent} from "firebase/analytics";
 
 const Game = () => {
@@ -21,10 +24,14 @@ const Game = () => {
     const [showModal, setShowModal] = useState(false);
     const [modal, setModal] = useState(null);
     const [gameEnd, setGameEnd] = useState(-1);
+    const [notice, setNotice] = useState("");
     const analytics = getAnalytics();
+    const navigate = useNavigate();
     
     const canPlay = (row, col) => {
-        
+
+        if (board[row][col].corner) return false;
+
         // first play the card if it exists
         for (const card of data.currentCards[myPlayerID]) {
     
@@ -84,15 +91,13 @@ const Game = () => {
         setBoard(localBoard);
     }
     
-    const parseCurrentBoard = (currentBoard, lastCard, currentPlayer) => {
+    const parseCurrentBoard = (currentBoard, lastCard) => {
         let localBoard = board;
         for (let row = 0; row < 10; row++) {
             for (let col = 0; col < 10; col++) {
                 localBoard[row][col].team = currentBoard[row][col];
+                localBoard[row][col].overlay = Boolean(lastCard) && lastCard.row === row && lastCard.col === col;
             }
-        }
-        if (currentPlayer && lastCard) {
-            localBoard[lastCard.row][lastCard.col].overlay = true;
         }
         setBoard(localBoard);
     }
@@ -113,14 +118,11 @@ const Game = () => {
      * Discard current card and pull another card to use...
      * */
     const discardCardConfirm = async (x, y, card) => {
-        let newData = {...data};
-    
-        let cardIndex = getCardIndex(card);
-        const randomInt = Math.floor(Math.random() * data.remainingCards.length);
-        newData.currentCards[myPlayerID][cardIndex] = data.remainingCards[randomInt];
-        newData.remainingCards.splice(randomInt, 1); // removing new pop-ed card
-    
-        await setDoc(doc(db, "games", id), newData);
+        await updateGame(id, (game) => {
+            const cardIndex = getCardIndex(card, game.currentCards[myPlayerID]);
+            if (game.status !== 1 || cardIndex === -1) return false;
+            replaceCard(game, myPlayerID, cardIndex);
+        });
     }
     
     /**
@@ -139,31 +141,21 @@ const Game = () => {
         }
     }
     
-    const getCardIndex = (card) => {
-        for (let i = 0; i < data.currentCards[myPlayerID].length; i++) {
-            if (card.suit === data.currentCards[myPlayerID][i].suit &&
-                card.number === data.currentCards[myPlayerID][i].number) {
-                return i;
-            }
-        }
+    const getCardIndex = (card, cards) => {
+        return cards.findIndex(({suit, number}) => suit === card.suit && number === card.number);
     }
 
-    // @MEET TODO: Need to update according to multi player
     const endOfGame = (data) => {
-        const winnerId = data.score[1] > data.score[2] ? 1 : 2;
-        // const winnerTeam = data.score.indexOf(2);
-        const winnerTeam = Object.keys(data.score).find(key => data.score[key] === 2);
-        if(winnerTeam != undefined) {
+        const winnerTeam = Object.keys(data.score).find(key => data.score[key] >= 2);
+        if(winnerTeam !== undefined) {
             setGameEnd(parseInt(winnerTeam));
         }
 
     }
     
     const reStartGame = async () => {
-        await resetGame(id);
-        setBoard(Board);
-        setGameEnd(-1);
-        logEvent(analytics, `game_restart`);
+        const game = await resetGame(id);
+        if (game) logEvent(analytics, `game_restart`);
     }
     
     /**
@@ -185,10 +177,8 @@ const Game = () => {
             updateLocalBoard(row, col, currentTeam); // is this required?
         }
     
-        let cardIndex = getCardIndex(card);
-        const randomInt = Math.floor(Math.random() * data.remainingCards.length);
-        newData.currentCards[myPlayerID][cardIndex] = data.remainingCards[randomInt];
-        newData.remainingCards.splice(randomInt, 1); // removing new pop-ed card
+        let cardIndex = getCardIndex(card, data.currentCards[myPlayerID]);
+        replaceCard(newData, myPlayerID, cardIndex);
     
         newData.lastCardPlayed = card;
         newData.lastCardPlayed.row = row;
@@ -202,8 +192,7 @@ const Game = () => {
         }
         
         if (!card.oneEyed) {
-            let result = checkForScore(data, row, col, currentTeam);
-            if (result) {
+            checkForScore(data, row, col, currentTeam).forEach(result => {
                 result.indexes.forEach(index => {
             
                     // TODO: Do not change for corners!!!
@@ -219,10 +208,10 @@ const Game = () => {
                 }
         
                 newData.score[currentTeam] = newData.score[currentTeam] + 1;
-        
-                // player reached score 2 - end of game!!
-                if (newData.score[currentTeam] === 2) newData.status = 2;
-            }
+            });
+
+            // player reached score 2 - end of game!!
+            if (newData.score[currentTeam] >= 2) newData.status = 2;
         }
     
         await setDoc(doc(db, "games", id), newData);
@@ -243,8 +232,23 @@ const Game = () => {
     
     async function initialCheck(newData) {
         const playerID = window.localStorage.getItem(id);
+
+        if (!newData) {
+            setNotice("We couldn't find this game. Please check the link.");
+            return;
+        }
+        if (newData.status === 0) {
+            navigate(`/joinGame/${id}`);
+            return;
+        }
+        if (!newData.currentCards[playerID]) {
+            setNotice("This game has already started.");
+            return;
+        }
+
+        setNotice("");
         await setData(newData);
-        parseCurrentBoard(newData.currentBoard, newData.lastCardPlayed, newData['currentPlayer']['currentTeam'] === playerID);
+        parseCurrentBoard(newData.currentBoard, newData.lastCardPlayed);
         setLastCard(newData.lastCardPlayed);
         
         parseCurrentPlayerCards(newData.currentBoard, newData.currentCards[playerID]);
@@ -262,6 +266,8 @@ const Game = () => {
         });
         return () => unsubscribe()
     }, [])
+
+    if (notice) return <Notice message={notice}/>;
 
     return (
         <div className={`main`}>

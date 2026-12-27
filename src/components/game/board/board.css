@@ -1,3 +1,7 @@
+.board-wrapper {
+    flex-shrink: 0;
+}
+
 .board-wrapper.no-play {
     pointer-events: none;
     opacity: 0.9;
@@ -50,6 +54,10 @@
 
 .card .content .overlay.green {
     background: #00ff00;
+}
+
+.card .content .overlay.removed {
+    background: #7f8c8d;
 }
 
 .card .content .suit-wrapper .club {
@@ -119,7 +127,7 @@
     to   { opacity: 0; display: none; }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 950px) {
 
     .board-wrapper {
         display: flex;
@@ -161,5 +169,17 @@
 
     .card .content .coin img {
         width: 24px;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 950px) {
+
+    .card,
+    .card .content {
+        width: 50px;
+    }
+
+    .card .content .suit-wrapper .suit {
+        left: 20px;
     }
 }

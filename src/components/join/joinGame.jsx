@@ -1,12 +1,15 @@
 import './joinGame.css';
 import {useNavigate, useParams} from "react-router-dom";
 import {useEffect, useRef, useState} from "react";
-import {doc, onSnapshot, setDoc} from "firebase/firestore";
+import {doc, onSnapshot} from "firebase/firestore";
 import db from "../../index";
 import copy from '../../assets/copy.png';
 import toast from "react-hot-toast";
 import background from "../../assets/images/home_background.png";
 import { getAnalytics, logEvent } from "firebase/analytics";
+import newRound from "../../utils/newRound";
+import updateGame from "../../utils/updateGame";
+import Notice from "../notice/notice";
 
 // TODO: Cap total Number of players to 12 -> Display a message "Lobby Full"
 const JoinGame = () => {
@@ -21,140 +24,71 @@ const JoinGame = () => {
 
     const [newPlayer, setNewPlayer] = useState(false);
 
+    const [notice, setNotice] = useState("");
+
     const [startDisabled, setStartDisabled] = useState(true);
 
     const [myCurrentTeam, setMyCurrentTeam] = useState(3);
 
     const navigate = useNavigate();
 
-    function findNumberOfCardsDealt (players) {
-        // For 2 players 7 cards each
-        // For 3 players 6 cards each
-        // For 4 players 6 cards each
-        // For 6 players 5 cards each
-        // For 8 players 4 cards each
-        // For 9 players 4 cards each
-        // For 10 players 3 cards each
-        // For 12 players 3 cards each
-        if( players < 6) {
-            return 6;
-        } else if (players === 6) {
-            return 5;
-        } else if (players <= 9) {
-            return 4;
-        } else {
-            return 3;
-        }
-    }
-
     async function start_game() {
 
-        // Run only if teams are valid
-        if(!checkIfEqualPlayers()) {
-            return;
-        }
+        const game = await updateGame(id, (game) => {
+            if(game["status"] !== 0 || !checkIfEqualPlayers(game)) return false;
+            Object.assign(game, newRound(game["teams"]));
+        });
+        if(!game) return;
 
-        var tempData = {...data};
-
-        // Allocate n cards to each player (update Firestore)
-        let n = findNumberOfCardsDealt(Object.keys(tempData['players']).length);
-        var currentCards = {}
-        for (let key of Object.keys(data['players'])) {
-            currentCards[key.toString()] = []
-            for(let j = 0; j < n; j++) {
-                const randomInt = Math.floor(Math.random() * tempData['remainingCards'].length);
-                currentCards[key.toString()].push(tempData['remainingCards'][randomInt]);
-                tempData['remainingCards'].splice(randomInt, 1);
-            }
-        }
-        tempData["currentCards"] = currentCards;
-
-        // Done: Change status of game to 1
-        tempData["status"] = 1
-        tempData["currentTeam"] = 0
-        tempData["currentPlayer"] = {
-            0: 0,
-            1: 0,
-            2: 0
-        }
-
-        tempData["numberOfTeams"] = 3;
-        tempData["skipTeam"] = -1;
-        if(tempData["teams"][0].length === 0 || tempData["teams"][1].length === 0 || tempData["teams"][2].length === 0) {
-            tempData["numberOfTeams"] = 2;
-
-            if(tempData["teams"][0].length === 0) {
-                tempData["skipTeam"] = 0;
-            } else if (tempData["teams"][1].length === 0) {
-                tempData["skipTeam"] = 1;
-            } else {
-                tempData["skipTeam"] = 2;
-            }
-        }
-
-        tempData["score"] = {
-            0: 0,
-            1: 0,
-            2: 0
-        }
-
-        // Done: Update Firebase
-        await setDoc(doc(db, "games", id), tempData);
-        // alert("Firestore updated. Game Started.");
-        logEvent(analytics, `game_start`, {players: Object.keys(tempData['players']).length});
+        logEvent(analytics, `game_start`, {players: Object.keys(game['players']).length});
 
         // Done: Navigate to board page
         navigate(`/game/${id}`)
     }
 
-    function checkIfEqualPlayers() {
+    function checkIfEqualPlayers(game) {
         // Function to get if all teams have equal number of players.
-        if(data != null) {
-            let length1 = data['teams'][0].length;
-            let length2 = data['teams'][1].length;
-            let length3 = data['teams'][2].length;
-            let lobbyLength = data['teams'][3].length;
+        if(game == null || game['teams'][3].length > 0) return false;
 
-            if(lobbyLength > 0) {
-                return false;
-            }
-
-            if( (length1 === 0 && length2 === 0) ||  (length2 === 0 && length2 === 3) || (length1 === 0 && length3 === 0)) {
-                return false;
-            }
-
-            return (length1 === 0 && length2 === length3) || (length2 === 0 && length1 === length3) || (length3 === 0 && length1 === length2) || (length1 === length2 && length2 === length3);
-
-        } else {
-            return false;
-        }
+        const sizes = [0, 1, 2].map(team => game['teams'][team].length).filter(size => size > 0);
+        return sizes.length >= 2 && sizes.every(size => size === sizes[0]);
     }
 
     async function changeTeam(newTeam) {
 
         if (myCurrentTeam !== newTeam) {
-            let teams = data['teams'];
-            teams[newTeam].push(myPlayerID);
-            teams[myCurrentTeam] = data["teams"][myCurrentTeam].filter(function(item) {
-                return item !== myPlayerID
-            })
-
-            data['teams'] = teams;
-            await setDoc(doc(db, "games", id), data);
+            await updateGame(id, (game) => {
+                if(game['status'] !== 0) return false;
+                for(let team = 0; team <= 3; team++) {
+                    game['teams'][team] = game['teams'][team].filter(player => player !== myPlayerID);
+                }
+                game['teams'][newTeam].push(myPlayerID);
+            });
         }
 
     }
 
     async function initialCheck(newData) {
 
-        await setData(newData);
+        if(!newData) {
+            setNotice("We couldn't find this game. Please check the link.");
+            return;
+        }
 
         const gameID = id;
         const playerID = window.localStorage.getItem(gameID);
 
-        if(newData["status"] === 1 && playerID != null) {
-            navigate(`/game/${id}`)
+        if(newData["status"] !== 0) {
+            if(newData["currentCards"][playerID]) {
+                navigate(`/game/${id}`);
+            } else {
+                setNotice("This game has already started.");
+            }
+            return;
         }
+
+        setNotice("");
+        await setData(newData);
 
         if(playerID != null) {
             setMyPlayerID(playerID);
@@ -175,13 +109,23 @@ const JoinGame = () => {
     }
 
     async function addPlayer() {
+        const userName = textRef.current.value.trim();
+
+        if(userName.length === 0) {
+            toast.error("Please enter your name");
+            return;
+        }
+
         // Randomly generate a 6 digit hex for player ID
         let playerID = Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0').toString();
 
         window.localStorage.setItem(id.toString(), playerID);
-        data['players'][playerID] = textRef.current.value;
-        data['teams'][3].push(playerID);
-        await setDoc(doc(db, "games", id), data);
+        const game = await updateGame(id, (game) => {
+            if(game['status'] !== 0) return false;
+            game['players'][playerID] = userName;
+            game['teams'][3].push(playerID);
+        });
+        if(!game) window.localStorage.removeItem(id.toString());
     }
 
     useEffect(() => {
@@ -269,7 +213,7 @@ const JoinGame = () => {
                 </div>
                 <div className="message">
                     { data["gameCreator"] !== myPlayerID && `Please wait for ${data['players'][data['gameCreator']]} to start the game`}
-                    { data["gameCreator"] === myPlayerID && <button className="start-game-button" onClick={start_game} disabled={!checkIfEqualPlayers()}>Start Game</button>}
+                    { data["gameCreator"] === myPlayerID && <button className="start-game-button" onClick={start_game} disabled={!checkIfEqualPlayers(data)}>Start Game</button>}
                 </div>
             </div>
         </>);
@@ -284,6 +228,8 @@ const JoinGame = () => {
             </div>
         </>);
     }
+
+    if(notice) return <Notice message={notice}/>;
 
     return (
         <div className="jg-main" style={{ backgroundImage: `url(${background})`, backgroundSize: "cover"}}>
