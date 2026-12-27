@@ -64,6 +64,24 @@
     padding: 15px 40px;
 }
 
+.home-note {
+    margin: 28px 20px 0;
+    font-size: 16px;
+    text-align: center;
+    text-shadow: 0 1px 4px black;
+}
+
+.home-note.quiet {
+    margin-top: 10px;
+    font-size: 14px;
+    opacity: 0.75;
+}
+
+.home-note a {
+    color: inherit;
+    white-space: nowrap;
+}
+
 .developed-at {
     background: #D9D9D9;
     height: 10vh;

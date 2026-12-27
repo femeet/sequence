@@ -5,7 +5,7 @@ import {doc, onSnapshot} from "firebase/firestore";
 import db from "../../index";
 import copy from '../../assets/copy.png';
 import toast from "react-hot-toast";
-import background from "../../assets/images/home_background.png";
+import background from "../../assets/images/home_background.jpg";
 import { getAnalytics, logEvent } from "firebase/analytics";
 import newRound from "../../utils/newRound";
 import updateGame from "../../utils/updateGame";

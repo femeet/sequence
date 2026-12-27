@@ -3,11 +3,12 @@ import db from "../../index";
 import { doc, setDoc } from "firebase/firestore";
 import toast from "react-hot-toast";
 import { remaining_cards } from "../../shared/remaining_cards";
+import appRoutes from "../../shared/appRoutes";
 
 import './home.css';
 import { Link, useNavigate } from "react-router-dom";
 
-import background from '../../assets/images/home_background.png';
+import background from '../../assets/images/home_background.jpg';
 import background2 from '../../assets/images/femeetbackground.jpg';
 import youtube from '../../assets/icons/youtube.png';
 import linkedin from '../../assets/icons/linkedin.png';
@@ -113,6 +114,8 @@ const Home = () => {
                     }}>Create a Game
                     </button>
                 </div>
+                <p className="home-note">Free to play with friends, no sign-up. <Link to={appRoutes.rules}>How to play</Link></p>
+                <p className="home-note quiet">We're always improving the game. Something not working? <a href="https://github.com/femeet/sequence/issues">Let us know</a></p>
             </div>
             <div className="developed-at" >
                 <p>Developed at <span className={`bold`}>Carnegie Mellon University</span></p>

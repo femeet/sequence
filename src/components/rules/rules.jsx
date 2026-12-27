@@ -1,9 +1,12 @@
 import './rules.css'
+import {Link} from "react-router-dom";
+import appRoutes from "../../shared/appRoutes";
 
 const Rules = () => {
 
     return (
         <div style={{margin: "10px"}}>
+            <Link to={appRoutes.home}>Back to the game</Link>
             <h1>Sequence Rules</h1>
             <div className="rules-section">
                 <div className="rules-header">Setting Up Your Sequence Game</div>
@@ -27,7 +30,7 @@ const Rules = () => {
             </div>
             <div className="rules-section">
                 <div className="rules-header">How to Play Sequence Rules Step by Step</div>
-                <div className="rules-details">A Sequence is a connected series of five identical colored marker chips in a straight line, horizontal, vertical or diagonally on the playing board. For 2 players/team, the objective of Sequence is to score two sequences before your opponents For 3 players/team, the objective is to score one sequence before your opponents.</div>
+                <div className="rules-details">A Sequence is a connected series of five identical colored marker chips in a straight line, horizontal, vertical or diagonally on the playing board. For 2 teams, the objective of Sequence is to score two sequences before your opponents. For 3 teams, the objective is to score one sequence before your opponents.</div>
             </div>
             <div className="rules-section">
                 <div className="rules-header">Sequence Gameplay</div>
@@ -43,7 +46,7 @@ const Rules = () => {
             </div>
             <div className="rules-section">
                 <div className="rules-header">Winning in Sequence</div>
-                <div className="rules-details">A Sequence is a connected series of five identical colored marker chips in a straight line, horizontal, vertical or diagonally on the playing board. First team or player to scores the required number of Sequences wins the game. For 2 players/team, score two sequences before your opponents. You may use any part of your first sequence as part of your second. For 3 players/team, score one sequence before your opponents.</div>
+                <div className="rules-details">A Sequence is a connected series of five identical colored marker chips in a straight line, horizontal, vertical or diagonally on the playing board. First team or player to scores the required number of Sequences wins the game. For 2 teams, score two sequences before your opponents. You may use any part of your first sequence as part of your second. For 3 teams, score one sequence before your opponents.</div>
             </div>
         </div>
     )
