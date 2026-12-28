@@ -72,7 +72,7 @@ const BoardControl = (props) => {
                                 <div className={'players'}>
                                     {
                                         props.teams[0].map((player) => {
-                                            return <span className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
+                                            return <span key={player} className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
                                         })
                                     }
                                 </div>
@@ -90,7 +90,7 @@ const BoardControl = (props) => {
                                 <div className={'players'}>
                                     {
                                         props.teams[1].map((player) => {
-                                            return <span className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
+                                            return <span key={player} className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
                                         })
                                     }
                                 </div>
@@ -108,7 +108,7 @@ const BoardControl = (props) => {
                                 <div className={'players'}>
                                     {
                                         props.teams[2].map((player) => {
-                                            return <span className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
+                                            return <span key={player} className={`player`}>{props.players[player]} {props.player === player? ' (You)' : ""}</span>;
                                         })
                                     }
                                 </div>

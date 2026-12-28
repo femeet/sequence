@@ -19,6 +19,25 @@ export const passTurn = (game) => {
     }
 }
 
+const isCorner = (row, col) => (row === 0 || row === 9) && (col === 0 || col === 9);
+
+/**
+ * Whether the player may play this card on this square in the game as saved:
+ * it is their turn, the card is in their hand and the square suits the card.
+ * */
+export const isValidPlay = (game, playerID, {row, col, card}) => {
+    if (game.status !== 1 || getCurrentPlayer(game) !== playerID || isCorner(row, col)) return false;
+    if (getCardIndex(card, game.currentCards[playerID] || []) === -1) return false;
+
+    const owner = game.currentBoard[row][col];
+    if (isOneEyedJack(card)) {
+        return owner !== -1 && owner !== game.currentTeam && game.scoreMatrix[row][col].scoreOfTeam === -1;
+    }
+    if (owner !== -1) return false;
+    if (card.number === "J") return true;
+    return Object.values(card.position).some(([r, c]) => r === row && c === col);
+}
+
 /**
  * Play a card on a square: update the board, hand, scores and turn
  * */

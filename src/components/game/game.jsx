@@ -2,7 +2,7 @@ import './game.css';
 import GameBoard from "./board/board";
 import BoardControl from "./boardControl/boardControl";
 import {useEffect, useState} from "react";
-import {doc, onSnapshot, setDoc} from "firebase/firestore";
+import {doc, onSnapshot} from "firebase/firestore";
 import toast from "react-hot-toast";
 import db from "../../index";
 import {useNavigate, useParams} from "react-router-dom";
@@ -11,7 +11,7 @@ import Modal from "./modal/modal";
 import resetGame from "../../utils/resetGame";
 import {replaceCard} from "../../utils/deck";
 import updateGame from "../../utils/updateGame";
-import playCard, {getCardIndex, getCurrentPlayer, isOneEyedJack} from "../../utils/playCard";
+import playCard, {getCardIndex, getCurrentPlayer, isOneEyedJack, isValidPlay} from "../../utils/playCard";
 import useBot from "../../utils/useBot";
 import Notice from "../notice/notice";
 import {getAnalytics, logEvent} from "firebase/analytics";
@@ -90,12 +90,6 @@ const Game = () => {
         setHint(squares.filter(([row, col]) => data.currentBoard[row][col] === -1));
     }
 
-    const updateLocalBoard = (row, col, id) => {
-        let localBoard = board;
-        localBoard[row][col].team = id;
-        setBoard(localBoard);
-    }
-    
     const parseCurrentBoard = (currentBoard, lastCard) => {
         let localBoard = board;
         for (let row = 0; row < 10; row++) {
@@ -167,11 +161,13 @@ const Game = () => {
      * @param card Contains the card to be played
      * */
     const executePlay = async (row, col, card) => {
-        let newData = {...data};
-        playCard(newData, myPlayerID, {row, col, card});
-        updateLocalBoard(row, col, newData.currentBoard[row][col]);
-
-        await setDoc(doc(db, "games", id), newData);
+        const move = {row, col, card};
+        // Check against the saved game, which may have moved on since this page last updated
+        const saved = await updateGame(id, (game) => {
+            if (!isValidPlay(game, myPlayerID, move)) return false;
+            playCard(game, myPlayerID, move);
+        });
+        if (!saved) toast.error("That move is no longer possible", {id: "invalid-move"});
     }
     
     /**
@@ -263,7 +259,7 @@ const Game = () => {
                             }
                         </div>
                     </div>
-                : '' // TODO: Add loader until info is fetched
+                : <div className={`loading`} role="status">Loading game…</div>
             }
         </div>
     )

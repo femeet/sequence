@@ -13,7 +13,7 @@ const GameBoard = (props) => {
                             {
                                 row.map((card, id2) => {
                                     return (
-                                        <div className={`card ${props.hint.some(([x, y]) => x === id && y === id2) ? `hint` : ``} ${props.scoreMatrix[id][id2].scoreOfTeam !== -1 ? `scored` : ``}`} key={id + id2} onClick={() => props.play(id, id2)}>
+                                        <div className={`card ${props.hint.some(([x, y]) => x === id && y === id2) ? `hint` : ``} ${props.scoreMatrix[id][id2].scoreOfTeam !== -1 ? `scored` : ``}`} key={`${id}-${id2}`} onClick={() => props.play(id, id2)}>
                                             <div className={`content`}>
                                                 {
                                                     !card.image && !card.corner ?
