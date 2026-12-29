@@ -1,6 +1,6 @@
 {
   "files": {
-    "main.css": "/static/css/main.66abcb3d.css",
+    "main.css": "/static/css/main.c038176d.css",
     "main.js": "/static/js/main.b6651823.js",
     "static/js/453.cf467205.chunk.js": "/static/js/453.cf467205.chunk.js",
     "static/media/NotoSerif-Bold.ttf": "/static/media/NotoSerif-Bold.0aacbc832fb391fc6a04.ttf",
@@ -19,12 +19,12 @@
     "static/media/king-club.png": "/static/media/king-club.f80d2775c891b905f185.png",
     "static/media/deck.png": "/static/media/deck.f860f28f5f51bbcc176e.png",
     "index.html": "/index.html",
-    "main.66abcb3d.css.map": "/static/css/main.66abcb3d.css.map",
+    "main.c038176d.css.map": "/static/css/main.c038176d.css.map",
     "main.b6651823.js.map": "/static/js/main.b6651823.js.map",
     "453.cf467205.chunk.js.map": "/static/js/453.cf467205.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.66abcb3d.css",
+    "static/css/main.c038176d.css",
     "static/js/main.b6651823.js"
   ]
 }
