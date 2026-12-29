@@ -1,210 +1,449 @@
+/* Lobby and join form: the same navy as the rest of the site */
+
 .jg-main {
-  height: 100vh;
-  background: #2c3e50;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.jg-main .jg-wrapper-div {
-  width: 80vw;
-  height: 80vh;
-  border-radius: 25px;
-  padding: 30px;
-  background-color: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 600px;
-}
-.jg-main .jg-wrapper-div .second-player-name-div {
-  width: 100%;
-  font-size: larger;
-  font-weight: bolder;
-  text-align: center;
-}
-.jg-main .jg-wrapper-div .second-player-name-div input {
-  width: 50%;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid black;
-  margin-top: 20px;
-  text-align: center;
-  font-weight: bolder;
-  font-size: large;
-}
-.jg-main .jg-wrapper-div .second-player-name-div button {
-  width: 50%;
-  height: 40px;
-  border-radius: 10px;
-  margin-top: 10px;
-  text-align: center;
-  background: #27ae60;
-  border: 1px solid #2ecc71;
-  color: white;
-  font-weight: bolder;
-  font-size: large;
-}
-.jg-main .jg-wrapper-div .share-ui-content {
-  font-size: x-large;
-  font-weight: bold;
-  color: white;
-  margin-bottom: 20px;
-}
-.jg-main .jg-wrapper-div .share-ui-content .join-game-link {
-  margin-top: 10px;
-  margin-bottom: 10px;
-  border-radius: 25px;
-  background-color: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: large;
-  padding: 20px;
-}
-.jg-main .jg-wrapper-div .share-ui-content .join-game-link span {
-  max-width: 80%;
-}
-.jg-main .jg-wrapper-div .share-ui-content .join-game-link img {
-  filter: invert(1);
-}
-.jg-main .jg-wrapper-div .share-ui-content .teams {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-.jg-main .jg-wrapper-div .share-ui-content .player {
-  flex: 1;
-  margin-top: 20px;
-  margin-bottom: 10px;
-  border-radius: 25px;
-  background-color: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  cursor: pointer;
-}
-.jg-main .jg-wrapper-div .share-ui-content .player .header {
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  border-top-left-radius: 25px;
-  border-top-right-radius: 25px;
-  padding: 10px;
-}
-.jg-main .jg-wrapper-div .share-ui-content .player .team-contents {
-  padding: 10px;
-  font-size: medium;
-  border-bottom-left-radius: 25px;
-  border-bottom-right-radius: 25px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.jg-main .jg-wrapper-div .share-ui-content .player .team-contents span {
-  margin-bottom: 8px;
-}
-.jg-main .jg-wrapper-div .share-ui-content .player .team-contents .no-player {
-  color: lightgrey;
-}
-.jg-main .jg-wrapper-div .share-ui-content .message {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button {
-  appearance: none;
-  background-color: #2ea44f;
-  border: 1px solid rgba(27, 31, 35, 0.15);
-  border-radius: 6px;
-  box-shadow: rgba(27, 31, 35, 0.1) 0 1px 0;
-  box-sizing: border-box;
-  color: #fff;
-  cursor: pointer;
-  display: inline-block;
-  font-size: x-large;
-  font-weight: 600;
-  padding: 6px 16px;
-  position: relative;
-  text-align: center;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button:focus:not(:focus-visible):not(.focus-visible) {
-  box-shadow: none;
-  outline: none;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button:hover {
-  background-color: #2c974b;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button:focus {
-  box-shadow: rgba(46, 164, 79, 0.4) 0 0 0 3px;
-  outline: none;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button:disabled {
-  background-color: #94d3a2;
-  border-color: rgba(27, 31, 35, 0.1);
-  color: rgba(255, 255, 255, 0.8);
-  cursor: default;
-}
-.jg-main .jg-wrapper-div .share-ui-content .start-game-button:active {
-  background-color: #298e46;
-  box-shadow: rgba(20, 70, 32, 0.2) 0 1px 0 inset;
+    --line: rgba(255, 255, 255, 0.14);
+    --muted: #b9c6d1;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: 0 24px 40px;
+    background:
+        radial-gradient(900px 500px at 90% -10%, rgba(30, 132, 73, 0.22), transparent 60%),
+        linear-gradient(180deg, #2c3e50 0%, #1f2d3a 100%);
+    color: #fff;
+    font-family: var(--sans);
 }
 
-/*# sourceMappingURL=joinGame.css.map */
+.jg-main button {
+    font: inherit;
+}
 
-@media screen and (max-width: 440px) {
+.jg-main button:focus-visible,
+.jg-main a:focus-visible,
+.jg-main input:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
 
-  .jg-main .jg-wrapper-div {
-    padding: 25px;
-  }
+.jg-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 0;
+    font-size: 14px;
+}
 
-  .players-div .player {
-      font-size: 16px;
-  }
+.jg-bar a {
+    color: #dfe6ec;
+    text-decoration: none;
+}
 
-  .second-player-name-div button,
-  .second-player-name-div input {
-      width: 100%;
-  }
+.jg-bar a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
 
-  .jg-main .jg-wrapper-div .share-ui-content .join-game-link span {
-    font-size: 12px;
-    line-height: 16px;
-    overflow: hidden;
-  }
+.jg-bar .jg-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-family: "NotoSerif", serif;
+    font-size: 16px;
+    font-weight: bold;
+}
 
-  .jg-main .jg-wrapper-div .share-ui-content .player {
-    font-size: 12px;
+.jg-brand img {
+    width: 22px;
+    height: 22px;
+}
+
+.jg-wrapper-div {
+    max-width: 880px;
+    margin: 12px auto 0;
+}
+
+/* Join form for invited players */
+
+.second-player-name-div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 440px;
+    margin: 8vh auto 0;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.second-player-name-div h1 {
+    margin: 0 0 8px;
+    font-family: "NotoSerif", serif;
+    font-size: clamp(26px, 6vw, 32px);
+    line-height: 1.2;
+}
+
+.second-player-name-div label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #dfe6ec;
+}
+
+.second-player-name-div input {
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 10px;
-  }
-
-  .jg-main .jg-wrapper-div .share-ui-content .player .header {
-    border-radius: unset;
-    border-top-right-radius: 10px;
-    border-top-left-radius: 10px;
-  }
-
-  .jg-main .jg-wrapper-div .share-ui-content .player .team-contents .no-player {
-    text-align: center;
-  }
-
-  .jg-main .jg-wrapper-div .share-ui-content .start-game-button {
-    font-size: 18px;
-    padding: 13px;
-    margin-top: 10px;
-  }
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
 }
 
-@media screen and (max-width: 700px) {
-  .jg-main .jg-wrapper-div .share-ui-content .join-game-link span {
+.second-player-name-div input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.second-player-name-div button {
+    height: 52px;
+    border: 0;
+    border-radius: 10px;
+    background: #1e8449;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.second-player-name-div button:hover {
+    background: #196f3d;
+}
+
+.second-player-name-div .rules-link {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* Lobby */
+
+.share-ui-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.share-panel {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.share-panel h2 {
+    margin: 0;
+    font-family: "NotoSerif", serif;
+    font-size: 22px;
+}
+
+.share-panel p {
+    margin: 4px 0 14px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.join-game-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.join-game-link .link {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-  }
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: #dfe6ec;
+}
+
+.link-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.link-buttons button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #1e8449;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.link-buttons button:hover {
+    background: #196f3d;
+}
+
+.link-buttons img {
+    filter: invert(1);
+}
+
+.link-buttons .share {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.message.join-prompt {
+    align-self: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #f1a208;
+    color: #2c3e50;
+    font-weight: 700;
+    animation: nudge 1.6s ease-in-out 3;
+}
+
+@keyframes nudge {
+    50% { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(241, 162, 8, 0.35); }
+}
+
+/* Lobby list and team cards share one card style */
+
+.player {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    color: #fff;
+    text-align: left;
+}
+
+.player .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--team, #2d3436);
+    font-weight: 700;
+}
+
+.player .count {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.player .team-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 14px;
+    min-height: 34px;
+}
+
+.player .name {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 14px;
+}
+
+.player .name em {
+    font-style: normal;
+    color: var(--muted);
+}
+
+.player .no-player {
+    align-self: center;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.teams {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.team-card {
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.team-card .team-contents {
+    flex: 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+}
+
+.team-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.team-card.red { --team: #c0392b; }
+.team-card.blue { --team: #2980b9; }
+.team-card.green { --team: #27ae60; }
+
+.team-card.mine {
+    border-color: var(--team);
+    box-shadow: 0 0 0 2px var(--team), 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+.team-card .join-hint {
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.team-card.mine .join-hint {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Start button or waiting message */
+
+.message.start-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.jg-main .start-game-button {
+    min-width: 220px;
+    height: 54px;
+    border: 0;
+    border-radius: 12px;
+    background: #1e8449;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.start-game-button:hover:not(:disabled) {
+    background: #196f3d;
+    transform: translateY(-1px);
+}
+
+.start-game-button:disabled {
+    background: rgba(30, 132, 73, 0.4);
+    color: rgba(255, 255, 255, 0.7);
+    cursor: not-allowed;
+}
+
+.start-status {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.start-status.ready {
+    color: #7fd6a2;
+    font-weight: 600;
+}
+
+.waiting {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 16px;
+    text-align: center;
+}
+
+.waiting .pulse {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: 0.3; transform: scale(0.8); }
+}
+
+/* Phones: teams stack, buttons full width */
+
+@media (max-width: 599px) {
+    .jg-main {
+        padding: 0 14px 28px;
+    }
+
+    .share-panel {
+        padding: 16px;
+    }
+
+    .join-game-link {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+    }
+
+    .link-buttons button {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .teams {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .team-card .team-contents {
+        flex-direction: row;
+        flex-wrap: wrap;
+        min-height: 0;
+    }
+
+    .start-game-button {
+        width: 100%;
+    }
+
+    .second-player-name-div {
+        margin-top: 4vh;
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message.join-prompt,
+    .waiting .pulse,
+    .team-card,
+    .start-game-button {
+        animation: none;
+        transition: none;
+    }
 }

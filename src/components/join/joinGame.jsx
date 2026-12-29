@@ -1,11 +1,12 @@
 import './joinGame.css';
-import {useNavigate, useParams} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
+import appRoutes from "../../shared/appRoutes";
+import RedCoin from "../../assets/images/red-coin.png";
 import {useEffect, useRef, useState} from "react";
 import {doc, onSnapshot} from "firebase/firestore";
 import db from "../../index";
 import copy from '../../assets/copy.png';
 import toast from "react-hot-toast";
-import background from "../../assets/images/home_background.jpg";
 import { getAnalytics, logEvent } from "firebase/analytics";
 import newRound from "../../utils/newRound";
 import updateGame from "../../utils/updateGame";
@@ -26,8 +27,6 @@ const JoinGame = () => {
     const [newPlayer, setNewPlayer] = useState(false);
 
     const [notice, setNotice] = useState("");
-
-    const [startDisabled, setStartDisabled] = useState(true);
 
     const [myCurrentTeam, setMyCurrentTeam] = useState(3);
 
@@ -100,7 +99,6 @@ const JoinGame = () => {
                 newData['teams'][key].forEach(player => {
                     if(player === playerID) {
                         setMyCurrentTeam(key);
-                        console.log("Found at "+ key);
                     }
                 })
             }
@@ -119,6 +117,7 @@ const JoinGame = () => {
 
         if(joining.current) return;
         joining.current = true;
+        window.localStorage.setItem("playerName", userName);
 
         // Randomly generate a 6 digit hex for player ID
         let playerID = Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0').toString();
@@ -152,101 +151,126 @@ const JoinGame = () => {
     const textRef = useRef();
     const joining = useRef(false);
 
+    const link = window.location.href;
+
+    const copyLink = () => {
+        navigator.clipboard.writeText(link).then(() => toast.success("Copied to Clipboard"));
+    }
+
+    const shareLink = () => {
+        navigator.share({title: "Join my game", text: "Join my five-in-a-row card game", url: link}).catch(() => {});
+    }
+
+    const teamCard = (team, name, colour) => {
+        const players = data["teams"][team];
+        const mine = myCurrentTeam === team;
+        return (
+            <button type="button" key={team} className={`player team-card ${colour} ${mine ? "mine" : ""}`}
+                    onClick={() => changeTeam(team)} aria-pressed={mine}>
+                <span className="header">{name}<span className="count">{players.length}</span></span>
+                <span className="team-contents">
+                    {players.length > 0 ?
+                        players.map(playerID => (
+                            <span key={playerID} className="name">
+                                {data['players'][playerID]}{playerID === myPlayerID && <em> (you)</em>}
+                            </span>
+                        )) :
+                        <span className="no-player">Empty</span>}
+                </span>
+                <span className="join-hint">{mine ? "Your team" : "Tap to join"}</span>
+            </button>
+        );
+    }
+
+    // Why the game can't start yet, in plain words
+    const startStatus = () => {
+        if (data["teams"][3].length > 0) return "Everyone needs to join a team first.";
+        const sizes = [0, 1, 2].map(team => data["teams"][team].length).filter(size => size > 0);
+        if (sizes.length < 2) return "You need at least two teams.";
+        if (!sizes.every(size => size === sizes[0])) return "Each team needs the same number of players.";
+        return "Ready to start!";
+    }
+
     const shareUI = () => {
-        return (<>
+        const isCreator = data["gameCreator"] === myPlayerID;
+        const ready = checkIfEqualPlayers(data);
+        const playerCount = Object.keys(data["players"]).length;
+        return (
             <div className="share-ui-content">
-                Share Game Link:
-                <div className="join-game-link">
-                    <span className={`link`}>{window.location.href}</span>
-                    <img src={copy} alt={"copy-icon"} onClick={()=>{navigator.clipboard.writeText(window.location.href).then(r => toast.success("Copied to Clipboard"))}} width="20px" height="20px"/>
-                </div>
+                <section className="share-panel">
+                    <h2>Share Game Link</h2>
+                    <p>Send this link to your friends. They only need to type a name.</p>
+                    <div className="join-game-link">
+                        <span className="link">{link}</span>
+                        <div className="link-buttons">
+                            <button type="button" className="copy" onClick={copyLink}>
+                                <img src={copy} alt="" width="16" height="16"/> Copy
+                            </button>
+                            {navigator.share && <button type="button" className="share" onClick={shareLink}>Share</button>}
+                        </div>
+                    </div>
+                </section>
 
-                {myCurrentTeam === 3 && <div className="message">
-                    Please Join A Team
-                </div>}
+                {myCurrentTeam === 3 && <div className="message join-prompt">Please Join A Team</div>}
 
-                <div className="player">
-                    <div className="header" style={{backgroundColor: "#2d3436"}}>Lobby</div>
+                <div className="player lobby">
+                    <div className="header">Lobby<span className="count">{playerCount}/{MAX_PLAYERS} players</span></div>
                     <div className="team-contents">
-                        {
-                            data != null && data["teams"][3].length > 0 && data["teams"][3].map(playerID => {
-                                return <span>{data['players'][playerID]}</span>
-                            })
-                        }
-                        {
-                            (data == null || data["teams"][3].length === 0) && <span className="no-player">Lobby Empty</span>
-                        }
+                        {data["teams"][3].length > 0 ?
+                            data["teams"][3].map(playerID => (
+                                <span key={playerID} className="name">
+                                    {data['players'][playerID]}{playerID === myPlayerID && <em> (you)</em>}
+                                </span>
+                            )) :
+                            <span className="no-player">Lobby Empty</span>}
                     </div>
                 </div>
 
                 <div className="teams">
-                    <div className="player" onClick={()=>{changeTeam(0)}}>
-                        <div className="header" style={{backgroundColor: "#c0392b"}}>Team Red</div>
-                        <div className="team-contents">
-                            {
-                                data != null &&  data["teams"][0].length > 0 && data["teams"][0].map(playerID => {
-                                return <span>{data['players'][playerID]}</span>
-                                })
-                            }
-                            {
-                                (data == null || data["teams"][0].length === 0) && <span className="no-player">Empty</span>
-                            }
-                        </div>
-                    </div>
-                    <div className="player" onClick={()=>{changeTeam(1)}}>
-                        <div className="header" style={{backgroundColor: "#2980b9"}}>Team Blue</div>
-                        <div className="team-contents">
-                            {
-                                data != null && data["teams"][1].length > 0 && data["teams"][1].map(playerID => {
-                                    return <span>{data['players'][playerID]}</span>
-                                })
-                            }
-                            {
-                                (data == null || data["teams"][1].length === 0) && <span className="no-player">Empty</span>
-                            }
-                        </div>
-                    </div>
-                    <div className="player" onClick={()=>{changeTeam(2)}}>
-                        <div className="header" style={{backgroundColor: "#27ae60"}}>Team Green</div>
-                        <div className="team-contents">
-                            {
-                                data != null && data["teams"][2].length > 0 && data["teams"][2].map(playerID => {
-                                    return <span>{data['players'][playerID]}</span>
-                                })
-                            }
-                            {
-                                (data == null || data["teams"][2].length === 0) && <span className="no-player">Empty</span>
-                            }
-                        </div>
-                    </div>
+                    {teamCard(0, "Team Red", "red")}
+                    {teamCard(1, "Team Blue", "blue")}
+                    {teamCard(2, "Team Green", "green")}
                 </div>
-                <div className="message">
-                    { data["gameCreator"] !== myPlayerID && `Please wait for ${data['players'][data['gameCreator']]} to start the game`}
-                    { data["gameCreator"] === myPlayerID && <button className="start-game-button" onClick={start_game} disabled={!checkIfEqualPlayers(data)}>Start Game</button>}
+
+                <div className="message start-row">
+                    {isCreator ?
+                        <>
+                            <button className="start-game-button" onClick={start_game} disabled={!ready}>Start Game</button>
+                            <span className={`start-status ${ready ? "ready" : ""}`}>{startStatus()}</span>
+                        </> :
+                        <span className="waiting">
+                            <span className="pulse" aria-hidden="true"/>
+                            Please wait for {data['players'][data['gameCreator']]} to start the game
+                        </span>}
                 </div>
             </div>
-        </>);
+        );
     }
 
     const secondPlayerNameUI = () => {
-        return (<>
-            <div className="second-player-name-div">
-                <div>Enter Your Name:</div>
-                <input type="text" ref={textRef} placeholder={"Name"}/>
-                <button onClick={() => {addPlayer();}}>Join Game</button>
-            </div>
-        </>);
+        return (
+            <form className="second-player-name-div" onSubmit={(e) => { e.preventDefault(); addPlayer(); }}>
+                <h1>You're invited to a game</h1>
+                <label htmlFor="join-name">Enter Your Name:</label>
+                <input type="text" id="join-name" ref={textRef} placeholder="Name" maxLength={20}
+                       autoComplete="nickname" autoFocus defaultValue={window.localStorage.getItem("playerName") || ""}/>
+                <button type="submit">Join Game</button>
+                <Link to={appRoutes.rules} target="_blank" rel="noopener" className="rules-link">New to the game? How to play</Link>
+            </form>
+        );
     }
 
     if(notice) return <Notice message={notice}/>;
 
     return (
-        <div className="jg-main" style={{ backgroundImage: `url(${background})`, backgroundSize: "cover"}}>
+        <div className="jg-main">
+            <nav className="jg-bar">
+                <Link to={appRoutes.home} className="jg-brand"><img src={RedCoin} alt=""/> The Sequence Game</Link>
+                <Link to={appRoutes.rules} target="_blank" rel="noopener">How to play</Link>
+            </nav>
             <div className="jg-wrapper-div">
-
                 {data != null && !newPlayer && shareUI()}
                 {newPlayer && secondPlayerNameUI()}
-
             </div>
         </div>
     );

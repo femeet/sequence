@@ -10,6 +10,7 @@ import db from "./index";
 import JoinGame from "./components/join/joinGame";
 import Rules from "./components/rules/rules";
 import {Toaster} from "react-hot-toast";
+import ErrorBoundary from "./components/errorBoundary/errorBoundary";
 
 // Start fresh when the link changes to another game
 const PerGame = ({page: Page}) => <Page key={useParams().id} />;
@@ -66,6 +67,7 @@ class App extends Component {
                         board
                     }}
                     >
+                    <ErrorBoundary>
                     <HashRouter>
                         <Routes>
                             <Route path={appRoutes.home} element={<Home />}></Route>
@@ -75,6 +77,7 @@ class App extends Component {
                             <Route path="*" element={<Navigate to={appRoutes.home} replace />}></Route>
                         </Routes>
                     </HashRouter>
+                    </ErrorBoundary>
                 </ControlContext.Provider>
             </React.Fragment>
         )
