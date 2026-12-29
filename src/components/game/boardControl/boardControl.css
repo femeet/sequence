@@ -306,6 +306,9 @@ button.player-card:hover {
 
 .pending-cards {
     margin: 0 0 8px;
+    /* Room for two lines on both labels, so the deck and last card line up */
+    min-height: 2.8em;
+    line-height: 1.4;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -402,6 +405,10 @@ button.player-card:hover {
 
     .control-wrapper > :not(.deck-wrapper) {
         grid-column: 1;
+    }
+
+    .pending-cards {
+        min-height: 0;
     }
 
     .deck-wrapper {
