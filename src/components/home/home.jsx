@@ -181,7 +181,6 @@ const Home = () => {
                 </Link>
                 <div className="landing-links">
                     <Link to={appRoutes.rules}>How to play</Link>
-                    <a href="https://github.com/femeet/sequence">GitHub</a>
                 </div>
             </nav>
 
@@ -274,7 +273,6 @@ const Home = () => {
                     <a href="/strategy/">Strategy tips</a>
                     <a href="/play-vs-computer/">Play vs computer</a>
                     <a href="/faq/">FAQ</a>
-                    <a href="https://github.com/femeet/sequence">Source on GitHub</a>
                 </nav>
                 <p className="landing-disclaimer">
                     An independent fan project. Not affiliated with, endorsed or sponsored by the makers of the

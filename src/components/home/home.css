@@ -524,10 +524,6 @@
         padding: 0 16px;
     }
 
-    .landing-links a:last-child {
-        display: none;
-    }
-
     .landing-hero {
         padding: 12px 0 48px;
     }
