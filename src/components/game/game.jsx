@@ -5,7 +5,9 @@ import {useEffect, useState} from "react";
 import {doc, onSnapshot} from "firebase/firestore";
 import toast from "react-hot-toast";
 import db from "../../index";
-import {useNavigate, useParams} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
+import appRoutes from "../../shared/appRoutes";
+import RedCoin from "../../assets/images/red-coin.png";
 import {Board} from "../../shared/board";
 import Modal from "./modal/modal";
 import resetGame from "../../utils/resetGame";
@@ -225,6 +227,10 @@ const Game = () => {
 
     return (
         <div className={`main`}>
+            <nav className={`game-bar`}>
+                <Link to={appRoutes.home} className={`game-brand`}><img src={RedCoin} alt=""/> The Sequence Game</Link>
+                <Link to={appRoutes.rules} target="_blank" rel="noopener">How to play</Link>
+            </nav>
             {
                 myPlayerID && data && data.currentCards ?
                     <div className={`game`}>

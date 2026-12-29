@@ -1,61 +1,75 @@
+/* The board keeps one layout everywhere and scales to the space it has */
+
 .board-wrapper {
-    flex-shrink: 0;
+    --gap: clamp(2px, 0.45vw, 6px);
+    display: grid;
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    gap: var(--gap);
+    padding: var(--gap);
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: #14202b;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+    /* Wide squares on big screens, as large as the screen height allows */
+    aspect-ratio: 1.42;
+    width: min(100%, 940px, calc((100dvh - 96px) * 1.42));
 }
 
-.board-wrapper.no-play {
+.board-wrapper.no-play .card,
+.board-wrapper.end-game .card {
+    cursor: default;
+}
+
+.board-wrapper.no-play,
+.board-wrapper.end-game {
     pointer-events: none;
+}
+
+/* Dimmed a little while it isn't your turn, as before */
+.board-wrapper.no-play {
     opacity: 0.9;
 }
 
-.board-wrapper.end-game {
-    pointer-events: none;
-    opacity: 1;
+.card-row {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--gap);
+    min-height: 0;
 }
 
 .card {
-    width: 85px;
-    height: 60px;
+    position: relative;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: clamp(3px, 0.5vw, 6px);
     background: #fff;
-    border-radius: 5px;
-    margin: 2px 3px;
-    display: inline-block;
+    font: inherit;
     cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.12s, box-shadow 0.12s;
 }
 
 .card:hover {
-    box-shadow: 0 4px 10px 3px #ccc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-.card .content {
-    pointer-events: none;
-    position: absolute;
-    width: 85px;
-    height: 60px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.card .content .overlay {
-    width: 100%;
-    height: 100%;
-    position: absolute;
+.card:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 1px;
     z-index: 1;
-    border-radius: 5px;
-    box-shadow: 0 0 0 3px #dd1a1e;
-    animation: lastMove 0.5s ease-out 2;
 }
 
-.card .content .overlay.blue {
-    box-shadow: 0 0 0 3px #0000ff;
-}
-
-.card .content .overlay.green {
-    box-shadow: 0 0 0 3px #00b300;
-}
-
-.card .content .overlay.removed {
-    box-shadow: 0 0 0 3px #7f8c8d;
+.card.corner {
+    background: #f4f1e8;
 }
 
 .card.scored {
@@ -63,70 +77,68 @@
 }
 
 .card.hint {
-    box-shadow: 0 0 0 3px #f1a208;
+    box-shadow: 0 0 0 3px #f1a208, 0 0 14px rgba(241, 162, 8, 0.7);
+    z-index: 1;
 }
 
-.card .content .suit-wrapper .club {
-    background: url("../../../assets/images/club.png") no-repeat;
+/* Rank with its suit underneath, sized from the square */
+
+.card .rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-weight: bold;
+    font-size: min(34cqw, 42cqh);
+    gap: 4cqh;
 }
 
-.card .content .suit-wrapper .heart {
-    background: url("../../../assets/images/heart.png") no-repeat;
+.card .rank .pip {
+    width: min(22cqw, 26cqh);
 }
 
-.card .content .suit-wrapper .diamond {
-    background: url("../../../assets/images/diamond.png") no-repeat;
+.card .rank.heart,
+.card .rank.diamond {
+    color: #dd1a1e;
 }
 
-.card .content .suit-wrapper .spade {
-    background: url("../../../assets/images/spade.png") no-repeat;
-}
-
-.card .content .face-card {
-    width: 65px;
-    height: 40px;
-}
-
-.card .content .suit-wrapper .suit {
-    background-size: contain;
-    display: block;
-    width: 15px;
-    height: 15px;
-}
-
-.card .content .suit-wrapper .right {
-    position: absolute;
-    right: 10px;
-    top: 22px;
-}
-
-.card .content .suit-wrapper .left {
-    position: absolute;
-    left: 10px;
-    top: 22px;
-}
-
-.card .content .number-wrapper {
-    font-size: 21px;
-}
-
-.card .content .number-wrapper .heart,
-.card .content .number-wrapper .diamond {
-    color: #DD1A1E;
-}
-
-.card .content .number-wrapper .club,
-.card .content .number-wrapper .spade {
+.card .rank.club,
+.card .rank.spade {
     color: #000;
 }
 
-.card .content .coin {
-    position: absolute;
+.card .face-card {
+    height: 86%;
+    max-width: 92%;
+    object-fit: contain;
 }
 
-.card .content .coin img {
-    width: 40px;
+.card .corner-image {
+    width: min(70cqw, 80cqh);
 }
+
+/* Same size as before, and see-through so the card still shows underneath */
+.card .coin {
+    position: absolute;
+    width: min(66cqw, 68cqh);
+    pointer-events: none;
+}
+
+/* The last move gets a ring in the colour of the team that made it */
+
+.card.last::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px var(--ring, #dd1a1e);
+    animation: lastMove 0.5s ease-out 2;
+    pointer-events: none;
+}
+
+.card.last.blue { --ring: #1f5fd6; }
+.card.last.green { --ring: #16a34a; }
+.card.last.removed { --ring: #7f8c8d; }
 
 @keyframes lastMove {
     from { transform: scale(1.25); opacity: 0; }
@@ -134,64 +146,41 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .card .content .overlay {
+    .card,
+    .card.last::after {
+        transition: none;
         animation: none;
     }
 }
 
-@media (max-width: 950px) {
+/* Stacked layout: the board takes the full width */
 
+@media (max-width: 1099px) {
     .board-wrapper {
-        display: flex;
-    }
-
-    .card {
-        width: 30px;
-        height: 50px;
-        margin: 1px 2px;
-    }
-
-    .card .content {
-        width: 30px;
-        height: 50px;
-    }
-
-    .card .content .face-card {
-        width: 25px;
-        height: 45px;
-    }
-
-    .card .content .suit-wrapper .suit {
-        width: 10px;
-        height: 10px;
-        left: 11px;
-    }
-
-    .card .content .suit-wrapper .left {
-        top: 5px;
-    }
-
-    .card .content .suit-wrapper .right {
-        top: 35px;
-    }
-
-    .card .content .number-wrapper {
-        font-size: 16px;
-    }
-
-    .card .content .coin img {
-        width: 24px;
+        width: min(100%, 940px, calc((100dvh - 260px) * 1.42));
     }
 }
 
-@media (min-width: 600px) and (max-width: 950px) {
+/* Phones: taller squares so ten columns stay readable */
 
-    .card,
-    .card .content {
-        width: 50px;
+@media (max-width: 699px) {
+    .board-wrapper {
+        --gap: 2px;
+        border-radius: 10px;
+        aspect-ratio: 0.76;
+        width: min(100%, calc((100dvh - 250px) * 0.76));
     }
 
-    .card .content .suit-wrapper .suit {
-        left: 20px;
+    .card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .card.hint {
+        box-shadow: 0 0 0 2px #f1a208, 0 0 10px rgba(241, 162, 8, 0.8);
+    }
+
+    .card.last::after {
+        box-shadow: inset 0 0 0 2px var(--ring, #dd1a1e);
     }
 }

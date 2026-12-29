@@ -188,7 +188,7 @@ const Home = () => {
             <header className="landing-hero">
                 <div className="landing-intro">
                     <p className="landing-eyebrow">Free · No sign-up · 2 to 12 players</p>
-                    <h1>Play Sequence online with friends</h1>
+                    <h1>The five-in-a-row card game, online with friends</h1>
                     <p className="landing-lead">
                         Play a card, place a chip and race to five in a row. Start a game, share the link,
                         and play in two or three teams on any phone or computer.
@@ -269,6 +269,10 @@ const Home = () => {
             <footer className="landing-footer">
                 <p>Developed at <strong>Carnegie Mellon University</strong></p>
                 <p><Link to={appRoutes.rules}>How to play</Link> · <a href="https://github.com/femeet/sequence">Source on GitHub</a></p>
+                <p className="landing-disclaimer">
+                    An independent fan project. Not affiliated with, endorsed or sponsored by the makers of the
+                    SEQUENCE board game. SEQUENCE is a trademark of its respective owner.
+                </p>
             </footer>
         </div>
     )
