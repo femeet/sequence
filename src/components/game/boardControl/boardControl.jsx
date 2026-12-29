@@ -17,7 +17,7 @@ const cardName = (card) => {
 const suitSymbols = {heart: "♥", diamond: "♦", club: "♣", spade: "♠"};
 const shortName = (card) => `${card.number}${suitSymbols[card.suit]}`;
 
-const Card = ({card, selected, onSelect, onPoint, onLeave, discard}) => {
+export const Card = ({card, selected, onSelect, onPoint, onLeave, discard}) => {
     const face = card.image ?
         <img src={face_cards_image[card.number][card.suit]} className={`card-image`} alt=""/>
         :

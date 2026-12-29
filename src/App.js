@@ -43,7 +43,24 @@ class App extends Component {
 
         return (
             <React.Fragment>
-                <Toaster/>
+                <Toaster
+                    position="top-center"
+                    toastOptions={{
+                        duration: 3000,
+                        style: {
+                            background: "#1f2d3a",
+                            color: "#fff",
+                            border: "1px solid rgba(255, 255, 255, 0.16)",
+                            borderRadius: "12px",
+                            padding: "10px 14px",
+                            boxShadow: "0 12px 30px rgba(0, 0, 0, 0.35)",
+                            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                            fontSize: "15px",
+                        },
+                        success: {iconTheme: {primary: "#22c55e", secondary: "#1f2d3a"}},
+                        error: {iconTheme: {primary: "#f87171", secondary: "#1f2d3a"}},
+                    }}
+                />
                 <ControlContext.Provider
                     value={{
                         board

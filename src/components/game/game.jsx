@@ -16,6 +16,7 @@ import updateGame from "../../utils/updateGame";
 import playCard, {getCardIndex, getCurrentPlayer, isOneEyedJack, isValidPlay} from "../../utils/playCard";
 import useBot from "../../utils/useBot";
 import Notice from "../notice/notice";
+import {TeamMappings} from "../../utils/constants";
 import {getAnalytics, logEvent} from "firebase/analytics";
 
 const Game = () => {
@@ -61,8 +62,10 @@ const Game = () => {
                         col: col,
                         card: card,
                         action: executePlay,
-                        message: 'Are you sure you want to use Two-Eyed Jack?'
+                        message: 'Are you sure you want to use Two-Eyed Jack?',
+                        detail: `It places your chip on the ${squareName(row, col)}.`
                     })
+                    setHint([[row, col]]);
                     setShowModal(true);
                 } else if (isOneEyedJack(card) && board[row][col].team !== -1 && board[row][col].team !== data['currentTeam']) {
                     // one-eyed jack
@@ -77,8 +80,11 @@ const Game = () => {
                         col: col,
                         card: card,
                         action: executePlay,
-                        message: 'Are you sure you want to use One-Eyed Jack?'
+                        message: 'Are you sure you want to use One-Eyed Jack?',
+                        detail: `It removes Team ${TeamMappings[board[row][col].team]}'s chip from the ${squareName(row, col)}.`,
+                        tone: 'remove'
                     })
+                    setHint([[row, col]]);
                     setShowModal(true);
                 }
             }
@@ -86,6 +92,19 @@ const Game = () => {
         return false;
     }
     
+    // Closing the popup also clears the square it highlighted
+    const closeModal = (show) => {
+        setShowModal(show);
+        if (!show) setHint([]);
+    }
+
+    // e.g. "7 of hearts square"
+    const squareName = (row, col) => {
+        const square = board[row][col];
+        const rank = square.number || (square.image && square.image.includes("king") ? "King" : "Queen");
+        return `${rank} of ${square.suit}s square`;
+    }
+
     // Outline the open squares for a card in the player's hand
     const showHint = (card) => {
         const squares = card && card.position ? Object.values(card.position) : [];
@@ -114,7 +133,8 @@ const Game = () => {
         setModal({
             card: card,
             action: discardCardConfirm,
-            message: 'Are you sure you want to discard this card?'
+            message: 'Are you sure you want to discard this card?',
+            detail: 'Both of its squares are taken. You get a new card from the deck and keep your turn.'
         })
         setShowModal(true);
     }
@@ -261,7 +281,7 @@ const Game = () => {
                         />
                         <div className={`user-prompt`}>
                             {
-                                showModal ? <Modal action={modal.action} modal={modal} setShowModal={setShowModal} /> : null
+                                showModal ? <Modal action={modal.action} modal={modal} setShowModal={closeModal} /> : null
                             }
                         </div>
                     </div>

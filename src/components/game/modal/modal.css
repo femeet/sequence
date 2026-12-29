@@ -1,59 +1,177 @@
+/* Confirmation popup: a white card over the dimmed table */
+
 #prompt .container {
     position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    height: 100vh;
+    inset: 0;
+    z-index: 100;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.7);
-}
-
-#prompt .container .modal {
-    z-index: 1;
-    width: 350px;
-    background: #fff;
-    display: flex;
-    justify-content: center;
-    border-radius: 5px;
-    position: relative;
-    animation: animate 0.3s;
-}
-
-.modal-wrapper {
     padding: 20px;
-    text-align: center;
+    box-sizing: border-box;
+    /* Light enough to still see the board and the highlighted square */
+    background: rgba(10, 18, 26, 0.45);
+    animation: fadeIn 0.18s ease-out;
 }
 
-.modal-wrapper .input {
-    margin-top: 50px;
+#prompt .container.place-bottom {
+    align-items: flex-end;
+    padding-bottom: 32px;
 }
 
-.modal-wrapper h2 {
+#prompt .container.place-top {
+    align-items: flex-start;
+    padding-top: 32px;
+}
+
+#prompt .modal {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: min(100%, 440px);
+    box-sizing: border-box;
+    padding: 22px;
+    border-radius: 16px;
+    border-top: 5px solid #1e8449;
+    background: #fff;
+    color: #2c3e50;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    animation: popIn 0.22s ease-out;
+}
+
+#prompt .modal.remove {
+    border-top-color: #dd1a1e;
+}
+
+#prompt .modal-card {
+    flex: 0 0 76px;
+}
+
+#prompt .modal-card .player-card {
+    width: 76px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2), inset 0 0 0 1px #e3e8ec;
+    transform: rotate(-4deg);
+}
+
+#prompt .modal-wrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+#prompt .modal-wrapper h2 {
     margin: 0;
+    font-family: "NotoSerif", serif;
+    font-size: 20px;
+    line-height: 1.3;
 }
 
-.modal-wrapper button {
-    padding: 5px;
-    width: 50px;
-    background: #27ae60;
-    border: none;
-    border-radius: 5px;
+#prompt .modal-wrapper p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #51606e;
+}
+
+#prompt .modal-wrapper .input {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+#prompt .modal-wrapper button {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
     cursor: pointer;
+    transition: background 0.15s;
 }
 
-.modal-wrapper button.no {
-    margin-left: 15px;
-    background: #DD1A1E;
+#prompt .modal-wrapper button.yes {
+    border: 0;
+    background: #1e8449;
+    color: #fff;
 }
 
-@keyframes animate {
-    from {
-        transform: scale(0.5);
+#prompt .modal-wrapper button.yes:hover {
+    background: #196f3d;
+}
+
+#prompt .modal.remove button.yes {
+    background: #dd1a1e;
+}
+
+#prompt .modal.remove button.yes:hover {
+    background: #b9151a;
+}
+
+#prompt .modal-wrapper button.no {
+    border: 1px solid #cfd8df;
+    background: #fff;
+    color: #2c3e50;
+}
+
+#prompt .modal-wrapper button.no:hover {
+    background: #f2f5f7;
+}
+
+#prompt .modal-wrapper button:focus-visible {
+    outline: 3px solid #f1a208;
+    outline-offset: 2px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+}
+
+@keyframes popIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+/* Phones: a sheet at the bottom, near the thumb and the hand */
+
+@media (max-width: 699px) {
+    #prompt .container,
+    #prompt .container.place-top,
+    #prompt .container.place-bottom {
+        align-items: flex-end;
+        padding: 0;
     }
-    to {
-        transform: scale(1);
+
+    #prompt .modal {
+        width: 100%;
+        padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+        border-radius: 18px 18px 0 0;
+        animation: slideUp 0.22s ease-out;
+    }
+
+    #prompt .modal-card {
+        flex-basis: 64px;
+    }
+
+    #prompt .modal-card .player-card {
+        width: 64px;
+    }
+
+    #prompt .modal-wrapper h2 {
+        font-size: 18px;
+    }
+
+    #prompt .modal-wrapper button {
+        height: 48px;
+    }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #prompt .container,
+    #prompt .modal {
+        animation: none;
     }
 }
