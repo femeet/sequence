@@ -5,11 +5,7 @@
     display: grid;
     grid-template-rows: repeat(10, minmax(0, 1fr));
     gap: var(--gap);
-    padding: var(--gap);
     box-sizing: border-box;
-    border-radius: 14px;
-    background: #14202b;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
     /* Wide squares on big screens, as large as the screen height allows */
     aspect-ratio: 1.42;
@@ -68,10 +64,6 @@
     z-index: 1;
 }
 
-.card.corner {
-    background: #f4f1e8;
-}
-
 .card.scored {
     background: #ffe59a;
 }
@@ -83,18 +75,18 @@
 
 /* Rank with its suit underneath, sized from the square */
 
+/* Suit, number, suit, as on the original board */
 .card .rank {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: space-between;
+    width: 76%;
     line-height: 1;
-    font-weight: bold;
-    font-size: min(34cqw, 42cqh);
-    gap: 4cqh;
+    font-size: min(24cqw, 36cqh);
 }
 
 .card .rank .pip {
-    width: min(22cqw, 26cqh);
+    width: min(17cqw, 25cqh);
 }
 
 .card .rank.heart,
@@ -145,9 +137,53 @@
     to   { transform: scale(1); opacity: 1; }
 }
 
+/* Move animations */
+
+/* The newest chip drops onto its square */
+.card.last .coin {
+    animation: chipDrop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+@keyframes chipDrop {
+    0%   { transform: translateY(-40%) scale(1.7); opacity: 0; }
+    60%  { opacity: 1; }
+    100% { transform: none; }
+}
+
+/* A chip taken off with a One-Eyed Jack leaves a puff */
+.card.last.removed::before {
+    content: "";
+    position: absolute;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(127, 140, 141, 0.55), rgba(127, 140, 141, 0) 70%);
+    animation: puff 0.7s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes puff {
+    from { transform: scale(0.6); opacity: 1; }
+    to   { transform: scale(1.8); opacity: 0; }
+}
+
+/* Squares in a finished sequence flash gold once */
+.card.scored {
+    animation: sequenceFlash 0.9s ease-out;
+}
+
+@keyframes sequenceFlash {
+    0%   { background: #fff; transform: scale(1); }
+    35%  { background: #ffd24d; transform: scale(1.12); box-shadow: 0 0 18px #ffd24d; z-index: 2; }
+    100% { background: #ffe59a; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .card,
-    .card.last::after {
+    .card.last::after,
+    .card.last::before,
+    .card.last .coin,
+    .card.scored {
         transition: none;
         animation: none;
     }
@@ -164,9 +200,19 @@
 /* Phones: taller squares so ten columns stay readable */
 
 @media (max-width: 699px) {
+    .card .rank {
+        flex-direction: column;
+        width: auto;
+        height: 80%;
+        font-size: min(40cqw, 30cqh);
+    }
+
+    .card .rank .pip {
+        width: min(28cqw, 20cqh);
+    }
+
     .board-wrapper {
         --gap: 2px;
-        border-radius: 10px;
         aspect-ratio: 0.76;
         width: min(100%, calc((100dvh - 250px) * 0.76));
     }

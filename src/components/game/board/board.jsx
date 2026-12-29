@@ -37,7 +37,8 @@ const GameBoard = (props) => {
                                     <img className={square.corner ? "corner-image" : "face-card"} src={square.image} alt=""/>
                                     :
                                     <span className={`rank ${square.suit}`}>
-                                        {square.number}
+                                        <img className="pip" src={Suits[square.suit]} alt=""/>
+                                        <span className="number">{square.number}</span>
                                         <img className="pip" src={Suits[square.suit]} alt=""/>
                                     </span>
                                 }

@@ -179,6 +179,17 @@
 
 .player-card-slot {
     position: relative;
+    animation: dealIn 0.35s ease-out backwards;
+}
+
+.player-card-slot:nth-child(2) { animation-delay: 0.04s; }
+.player-card-slot:nth-child(3) { animation-delay: 0.08s; }
+.player-card-slot:nth-child(4) { animation-delay: 0.12s; }
+.player-card-slot:nth-child(5) { animation-delay: 0.16s; }
+.player-card-slot:nth-child(6) { animation-delay: 0.2s; }
+
+@keyframes dealIn {
+    from { transform: translateY(14px) rotate(-4deg); opacity: 0; }
 }
 
 .player-card {
@@ -541,6 +552,7 @@ button.player-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .player-card-slot,
     .player-card,
     .turn.can-play {
         transition: none;

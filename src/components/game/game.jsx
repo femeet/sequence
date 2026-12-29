@@ -16,6 +16,7 @@ import updateGame from "../../utils/updateGame";
 import playCard, {getCardIndex, getCurrentPlayer, isOneEyedJack, isValidPlay} from "../../utils/playCard";
 import useBot from "../../utils/useBot";
 import Notice from "../notice/notice";
+import Celebration from "./celebration/celebration";
 import {TeamMappings} from "../../utils/constants";
 import {getAnalytics, logEvent} from "firebase/analytics";
 
@@ -279,6 +280,8 @@ const Game = () => {
                             skipTeam={data.skipTeam}
                             reset={reStartGame}
                         />
+                        {gameEnd !== -1 &&
+                            <Celebration team={gameEnd} won={data.teams[gameEnd].includes(myPlayerID)}/>}
                         <div className={`user-prompt`}>
                             {
                                 showModal ? <Modal action={modal.action} modal={modal} setShowModal={closeModal} /> : null
