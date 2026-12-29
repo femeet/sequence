@@ -268,7 +268,14 @@ const Home = () => {
 
             <footer className="landing-footer">
                 <p>Developed at <strong>Carnegie Mellon University</strong></p>
-                <p><Link to={appRoutes.rules}>How to play</Link> · <a href="https://github.com/femeet/sequence">Source on GitHub</a></p>
+                {/* Plain links, not router Links: these are static pages outside the app */}
+                <nav className="landing-guides" aria-label="Guides">
+                    <a href="/how-to-play/">How to play</a>
+                    <a href="/strategy/">Strategy tips</a>
+                    <a href="/play-vs-computer/">Play vs computer</a>
+                    <a href="/faq/">FAQ</a>
+                    <a href="https://github.com/femeet/sequence">Source on GitHub</a>
+                </nav>
                 <p className="landing-disclaimer">
                     An independent fan project. Not affiliated with, endorsed or sponsored by the makers of the
                     SEQUENCE board game. SEQUENCE is a trademark of its respective owner.

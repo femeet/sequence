@@ -475,6 +475,20 @@
     color: var(--ink-muted);
 }
 
+.landing-guides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
+.landing-guides a {
+    color: var(--ink-muted);
+}
+
+.landing-guides a:hover {
+    color: #fff;
+}
+
 .landing-footer .landing-disclaimer {
     flex-basis: 100%;
     font-size: 11px;
